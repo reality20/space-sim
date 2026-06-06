@@ -2,8 +2,7 @@
 
 import { useState, useCallback } from "react";
 import { SimulatorScene } from "@/components/Scene3D/Scene";
-import { ControlPanel, PhysicsDiagnostics } from "@/components/UI/ControlPanel";
-import { createDefaultModel, evaluatePressure, computeFromParts } from "@/lib/physics/spacecraft";
+import { ControlPanel } from "@/components/UI/ControlPanel";
 
 export default function Home() {
   const [time, setTime] = useState(0);
@@ -14,14 +13,6 @@ export default function Home() {
   const [showLabels, setShowLabels] = useState(false);
   const [selectedBody, setSelectedBody] = useState<string | null>(null);
   const [cameraTarget, setCameraTarget] = useState({ x: 0, y: 0, z: 0 });
-
-  const spacecraft = createDefaultModel("Operator Probe");
-  const summary = computeFromParts(spacecraft.parts);
-
-  const handleRunDiagnostics = useCallback(() => {
-    const issues = evaluatePressure(spacecraft.parts, 0);
-    console.log("Pressure scan", issues);
-  }, [spacecraft]);
 
   return (
     <div className="relative w-screen h-screen bg-black">
@@ -53,7 +44,6 @@ export default function Home() {
         cameraTarget={cameraTarget}
         setCameraTarget={setCameraTarget}
       />
-      <PhysicsDiagnostics spacecraft={spacecraft} onRunDiagnostics={handleRunDiagnostics} />
     </div>
   );
 }

@@ -377,9 +377,6 @@ export function orbitalPerturbationGaussVariational(
         .normalize(),
     );
   const di = rMag / h * aDelta.dot(new THREE.Vector3().crossVectors(rHat, nDir));
-  const cosE = h / (rMag * vMag);
-  const sinE = r.length();
-  const f = Math.atan2(sinE, cosE);
   const dM = h / (rMag * rMag * sqrt1MinusE2) * aDelta.length() * dt;
 
   return {

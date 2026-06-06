@@ -1,1 +1,28 @@
 @import "tailwindcss";
+
+@theme {
+  --color-space-950: #000010;
+  --color-space-900: #02021a;
+  --color-space-800: #080828;
+  --color-neon-blue: #00e5ff;
+  --color-neon-purple: #b388ff;
+  --color-neon-green: #69f0ae;
+  --color-glass: rgba(255, 255, 255, 0.04);
+  --color-glass-border: rgba(255, 255, 255, 0.08);
+}
+
+html, body, #__next {
+  height: 100%;
+  background: #000010;
+  color: #e6f7ff;
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+}
+
+::selection {
+  background: rgba(0, 229, 255, 0.25);
+  color: #fff;
+}
+
+input[type="range"] {
+  accent-color: #7c4dff;
+}

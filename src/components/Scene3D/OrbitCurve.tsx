@@ -1,5 +1,4 @@
 import * as THREE from "three";
-import { useMemo } from "react";
 
 export function createOrbitCurve(
   semiMajor: number,
@@ -7,12 +6,13 @@ export function createOrbitCurve(
   incl: number,
   omega: number,
   w: number,
-  segments = 256,
+  segments = 320,
 ): THREE.BufferGeometry {
   const positions: number[] = [];
   for (let i = 0; i <= segments; i++) {
     const nu = (i / segments) * Math.PI * 2;
-    const r = semiMajor * (1 - e * e) / (1 + e * Math.cos(nu));
+    const denom = 1 + e * Math.cos(nu);
+    const r = semiMajor * (1 - e * e) / (denom === 0 ? 1e-9 : denom);
     const cosO = Math.cos(omega);
     const sinO = Math.sin(omega);
     const cosW = Math.cos(w);
