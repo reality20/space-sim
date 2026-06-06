@@ -1,87 +1,45 @@
-# Active Context: Next.js Starter Template
+# Active Context: Spacecraft Simulator
 
 ## Current State
 
-**Template Status**: ✅ Ready for development
+**Project Status**: ✅ Expanded physics engine complete; ready for simulation integration.
 
-The template is a clean Next.js 16 starter with TypeScript and Tailwind CSS 4. It's ready for AI-assisted expansion to build any type of application.
+The project is a Next.js 16 + React 19 ultra-high-fidelity spacecraft dynamics simulator rendered in 3D with Three.js/r3f. The physics engine has been expanded with rigorous orbital mechanics, general relativity, Standard Model radiation physics, and environment modeling.
 
 ## Recently Completed
 
-- [x] Base Next.js 16 setup with App Router
-- [x] TypeScript configuration with strict mode
-- [x] Tailwind CSS 4 integration
-- [x] ESLint configuration
-- [x] Memory bank documentation
-- [x] Recipe system for common features
+- [x] Expanded orbital mechanics: Kepler elliptic/hyperbolic solver, state propagation, perturbations
+- [x] Multi-body n-body gravity with optional GR correction (Schwarzschild 1 + 3rs/2r)
+- [x] J2 oblateness perturbation, Lense-Thirring frame dragging
+- [x] Solar Radiation Pressure (SRP), third-body Lagrange perturbation, exponential atmospheric drag
+- [x] Quaternion attitude kinematics (Euler/RK4/Verlet/DOPRI45 integrators)
+- [x] Relativistic submodule: Schwarzschild/Kerr metrics, Christoffel symbols, geodesic RHS, precession, lensing, Shapiro delay, gravitational redshift, cosmological redshift, GW strain/chirp
+- [x] Standard Model submodule: fundamental particles, interactions/forces, cosmic ray Gleeson-Ahmed modulation, SEP events, radiation belt flux (Randall-Van Allen), gyro/diffusion, pair production, Klein-Nishina, Higgs/Yukawa
+- [x] Environment model: pressure by altitude/body, dose rate, magnetopause, plasma beta, spectral/bolometric flux, environment classification, SPE/SEP scoring
+- [x] Spacecraft dynamics: multi-integrator wrapper, attitude integration, ΔV control apply-path
+- [x] Typecheck clean, lint clean, `next build` compiles successfully
 
 ## Current Structure
 
 | File/Directory | Purpose | Status |
 |----------------|---------|--------|
-| `src/app/page.tsx` | Home page | ✅ Ready |
-| `src/app/layout.tsx` | Root layout | ✅ Ready |
-| `src/app/globals.css` | Global styles | ✅ Ready |
-| `.kilocode/` | AI context & recipes | ✅ Ready |
+| `src/lib/physics/orbit.ts` | Orbital mechanics + perturbations + integrators + relativity | ✅ Expanded |
+| `src/lib/physics/relativity.ts` | GR utilities (Schwarzschild/Kerr, lensing, precession) | ✅ Expanded |
+| `src/lib/physics/standardModel.ts` | Standard Model physics, radiation, particles | ✅ Expanded |
+| `src/lib/physics/quaternion.ts` | Quaternion math | ✅ Added |
+| `src/lib/physics/environment.ts` | Body/local environment modeling | ✅ Added |
+| `src/lib/physics/spacecraftDynamics.ts` | Spacecraft GNC integration wrapper | ✅ Added |
+| `src/lib/physics/radiation.ts` | Solar wind, SRP, radiation pressure | ✅ Existing |
+| `src/lib/physics/units.ts` | Physical constants + helpers | ✅ Existing |
+| `src/lib/physics/spacecraft.ts` | Spacecraft parts model | ✅ Existing |
+| `src/app/page.tsx` | Client entry | ✅ Ready |
 
 ## Current Focus
 
-The template is ready. Next steps depend on user requirements:
-
-1. What type of application to build
-2. What features are needed
-3. Design/branding preferences
-
-## Quick Start Guide
-
-### To add a new page:
-
-Create a file at `src/app/[route]/page.tsx`:
-```tsx
-export default function NewPage() {
-  return <div>New page content</div>;
-}
-```
-
-### To add components:
-
-Create `src/components/` directory and add components:
-```tsx
-// src/components/ui/Button.tsx
-export function Button({ children }: { children: React.ReactNode }) {
-  return <button className="px-4 py-2 bg-blue-600 text-white rounded">{children}</button>;
-}
-```
-
-### To add a database:
-
-Follow `.kilocode/recipes/add-database.md`
-
-### To add API routes:
-
-Create `src/app/api/[route]/route.ts`:
-```tsx
-import { NextResponse } from "next/server";
-
-export async function GET() {
-  return NextResponse.json({ message: "Hello" });
-}
-```
-
-## Available Recipes
-
-| Recipe | File | Use Case |
-|--------|------|----------|
-| Add Database | `.kilocode/recipes/add-database.md` | Data persistence with Drizzle + SQLite |
-
-## Pending Improvements
-
-- [ ] Add more recipes (auth, email, etc.)
-- [ ] Add example components
-- [ ] Add testing setup recipe
+Next step should be wiring the new physics into `CelestialBodies`/`SimulatorScene` and exposing selectable integrator/physics toggles in `ControlPanel`.
 
 ## Session History
 
 | Date | Changes |
 |------|---------|
-| Initial | Template created with base setup |
+| 2026-06-06 | Expanded physics engine to include rigorous GR, Standard Model radiation, orbital perturbations, quaternion dynamics, and environment modeling; typecheck/build verified |
