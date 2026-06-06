@@ -1,162 +1,97 @@
 import * as THREE from "three";
-import { useRef, useMemo } from "react";
-import { DEG2RAD } from "./units";
+import { G, AU, DEG2RAD, Year_sec as YEAR_SECS } from "./units";
 
-interface KnownPlanet {
+export interface Body {
   id: string;
   name: string;
-  radius: number;
-  color: [number, number, number];
-  rotationPeriod: number;
-  axialTilt: number;
-  obliquity: number;
-  luminosity: number;
-  hasMagneticField: boolean;
-  magnetosphereRadius: number;
-  radiationBelts: boolean;
-  temperature: number;
-  isSun: boolean;
-}
-
-interface CelestialBodyProps {
-  planet: KnownPlanet;
-  orbitalRadius: number;
-  eccentricity: number;
-  inclination: number;
-  meanAnomalyEpoch: number;
-  meanMotion: number;
-  argPeri: number;
-  longAscNode: number;
-  sphereRadius: number;
-  name: string;
-  color: number;
   mass: number;
   radius: number;
+  color: number;
+  rotationPeriod: number;
+  axialTilt: number;
   temperature?: number;
   luminosity?: number;
-  rotationPeriod?: number;
-  axialTilt?: number;
-  hasMagneticField?: boolean;
-  magFieldStrength?: number;
-  magFieldRadius?: number;
-  isPaused: boolean;
-  timeScale: number;
-  simSpeed: number;
-  currentTime: number;
-  selectedBody: string | null;
-  onSelect: (id: string) => void;
-  showOrbits: boolean;
-  showLabels: boolean;
-  showCMB: boolean;
-  luminositySun: number;
-  radiiScaling: boolean;
+  hasMagneticField: boolean;
+  magFieldStrength: number;
+  magnetosphereRadius: number;
+  radiationBelts: boolean;
+  parents: string[];
+  a: number;
+  e: number;
+  i: number;
+  omega: number;
+  w: number;
+  M0: number;
+  n: number;
 }
 
-export function createCelestialBodyMesh(
-  bodyProps: {
-    radius: number;
-    color: number;
-    rotationPeriod: number;
-    axialTilt: number;
-    isSun: boolean;
-    luminosity: number;
-    temperature: number;
-    name: string;
-    hasMagneticField: boolean;
-    magnetosphereRadius: number;
-    radiationBelts: boolean;
+export const BODIES: Body[] = [
+  {
+    id: "sun", name: "Sun", mass: 1.98847e30, radius: 6.957e8, color: 0xffdd44,
+    rotationPeriod: 25.05 * 86400, axialTilt: 0.126, temperature: 5778, luminosity: 3.828e26,
+    hasMagneticField: true, magFieldStrength: 1e-4, magnetosphereRadius: 1e10, radiationBelts: false,
+    parents: [], a: 0, e: 0, i: 0, omega: 0, w: 0, M0: 0, n: 0,
   },
-) {
-  const geometry = new THREE.SphereGeometry(1, 64, 64);
-  const material = new THREE.MeshStandardMaterial({
-    color: bodyProps.color,
-    roughness: bodyProps.isSun ? 1.0 : 0.8,
-    metalness: bodyProps.isSun ? 0.0 : 0.3,
-  });
+  {
+    id: "mercury", name: "Mercury", mass: 3.3011e23, radius: 2.4397e6, color: 0xaaaaaa,
+    rotationPeriod: 58.646 * 86400, axialTilt: 0.034, temperature: 440,
+    hasMagneticField: true, magFieldStrength: 3e-9, magnetosphereRadius: 1.4 * 6.371e6, radiationBelts: true,
+    parents: ["sun"],
+    a: 0.38709927 * AU, e: 0.20563593, i: 7.00499, omega: 48.33167, w: 29.12778, M0: 174.79478, n: 4.09233445e-7,
+  },
+  {
+    id: "venus", name: "Venus", mass: 4.8675e24, radius: 6.0518e6, color: 0xffddaa,
+    rotationPeriod: -243.018 * 86400, axialTilt: 3.096, temperature: 737,
+    hasMagneticField: false, magFieldStrength: 0, magnetosphereRadius: 0, radiationBelts: false,
+    parents: ["sun"],
+    a: 0.72333566 * AU, e: 0.00677672, i: 3.3947, omega: 76.67969, w: 54.884, M0: 50.37616, n: 2.65433556e-7,
+  },
+  {
+    id: "earth", name: "Earth", mass: 5.9722e24, radius: 6.371e6, color: 0x3366ff,
+    rotationPeriod: 86400, axialTilt: 0.409, temperature: 288,
+    hasMagneticField: true, magFieldStrength: 3.1e-5, magnetosphereRadius: 10 * 6.371e6, radiationBelts: true,
+    parents: ["sun"],
+    a: 1.00000261 * AU, e: 0.01671123, i: -0.00001531, omega: 0, w: 102.93768, M0: 358.617, n: 1.99098634e-7,
+  },
+  {
+    id: "moon", name: "Moon", mass: 7.342e22, radius: 1.7371e6, color: 0xcccccc,
+    rotationPeriod: 27.322 * 86400, axialTilt: 0.089, temperature: 220,
+    hasMagneticField: false, magFieldStrength: 0, magnetosphereRadius: 0, radiationBelts: false,
+    parents: ["earth"],
+    a: 3.84467e8, e: 0.0549, i: 5.145, omega: 125.08, w: 318.06, M0: 135.27, n: 2.6617e-6,
+  },
+  {
+    id: "mars", name: "Mars", mass: 6.4171e23, radius: 3.3895e6, color: 0xff4422,
+    rotationPeriod: 1.025957 * 86400, axialTilt: 0.44, temperature: 210,
+    hasMagneticField: true, magFieldStrength: 1.5e-8, magnetosphereRadius: 1.6 * 6.371e6, radiationBelts: true,
+    parents: ["sun"],
+    a: 1.52366231 * AU, e: 0.0933941, i: 1.84969, omega: 49.55954, w: 286.49683, M0: 19.373, n: 1.05860833e-7,
+  },
+  {
+    id: "jupiter", name: "Jupiter", mass: 1.8982e27, radius: 6.9911e7, color: 0xffaa55,
+    rotationPeriod: 0.41354 * 86400, axialTilt: 0.055, temperature: 165,
+    hasMagneticField: true, magFieldStrength: 4.2e-4, magnetosphereRadius: 50 * 6.9911e7, radiationBelts: true,
+    parents: ["sun"],
+    a: 5.20336301 * AU, e: 0.04839266, i: 1.30496, omega: 100.47391, w: 273.867, M0: 20.020, n: 8.48646920e-8,
+  },
+  {
+    id: "saturn", name: "Saturn", mass: 5.6834e26, radius: 5.8232e7, color: 0xeeddaa,
+    rotationPeriod: 0.44401 * 86400, axialTilt: 0.466, temperature: 134,
+    hasMagneticField: true, magFieldStrength: 2.1e-5, magnetosphereRadius: 20 * 5.8232e7, radiationBelts: true,
+    parents: ["sun"],
+    a: 9.53707032 * AU, e: 0.05386179, i: 2.48599, omega: 113.66242, w: 339.392, M0: 317.02, n: 3.18876869e-8,
+  },
+];
 
-  const mesh = new THREE.Mesh(geometry, material);
-  mesh.rotation.z = bodyProps.axialTilt * DEG2RAD;
-
-  return mesh;
+export function getBody(id: string) {
+  return BODIES.find((b) => b.id === id) as Body | undefined;
 }
 
-export function createSunMesh(
-  sunProps: { radius: number; color: number; temperature: number; luminosity: number; name: string; magnetosphereRadius: number; radiationBelts: boolean; },
-) {
-  const geometry = new THREE.SphereGeometry(1, 64, 64);
-  const material = new THREE.MeshBasicMaterial({ color: 0xffdd44 });
-  const mesh = new THREE.Mesh(geometry, material);
-  return mesh;
-}
-
-export function CelestialBodyMesh({
-  radius,
-  color,
-  rotationPeriod,
-  axialTilt,
-  isSun,
-  luminosity,
-  temperature,
-  name,
-  hasMagneticField,
-  magnetosphereRadius,
-  radiationBelts,
-}: Omit<CelestialBodyProps, "orbitalRadius" | "eccentricity" | "inclination" | "meanAnomalyEpoch" | "meanMotion" | "argPeri" | "longAscNode" | "sphereRadius" | "isPaused" | "timeScale" | "simSpeed" | "currentTime" | "selectedBody" | "onSelect" | "showOrbits" | "showLabels" | "showCMB" | "luminositySun" | "radiiScaling">) {
-  const meshRef = useRef<THREE.Mesh>(null);
-
-  const material = useMemo(() => {
-    if (isSun) {
-      return new THREE.MeshBasicMaterial({ color, fog: false });
-    }
-    return new THREE.MeshStandardMaterial({
-      color,
-      roughness: 0.8,
-      metalness: 0.3,
-    });
-  }, [isSun, color]);
-
-  return <primitive object={new THREE.Mesh(new THREE.SphereGeometry(1, 64, 64), material)} ref={meshRef} />;
-}
-
-export function createOrbitCurve(
-  semiMajor: number,
-  e: number,
-  incl: number,
-  omega: number,
-  w: number,
-  segments: number = 128,
-): THREE.BufferGeometry {
-  const positions: number[] = [];
-  for (let i = 0; i <= segments; i++) {
-    const nu = (i / segments) * Math.PI * 2;
-    const r = semiMajor * (1 - e * e) / (1 + e * Math.cos(nu));
-    const cosO = Math.cos(omega);
-    const sinO = Math.sin(omega);
-    const cosW = Math.cos(w);
-    const sinW = Math.sin(w);
-    const cosNu = Math.cos(nu);
-    const sinNu = Math.sin(nu);
-    const cosI = Math.cos(incl);
-    const sinI = Math.sin(incl);
-
-    const x = r * (cosO * cosW * cosNu - sinO * sinW * cosNu - cosO * sinW * sinNu * cosI - sinO * cosW * sinNu * cosI);
-    const y = r * (sinO * cosW * cosNu + cosO * sinW * cosNu - sinO * sinW * sinNu * cosI + cosO * cosW * sinNu * cosI);
-    const z = r * (sinW * sinNu * sinI + cosW * cosNu * sinI);
-
-    positions.push(x, y, z);
+export function positionAt(body: Body, t: number, primaryMass = 1.98847e30): { pos: THREE.Vector3; vel: THREE.Vector3 } {
+  if (body.a === 0) {
+    return { pos: new THREE.Vector3(0, 0, 0), vel: new THREE.Vector3(0, 0, 0) };
   }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-  return geo;
-}
-
-export function SpacecraftGLTF({
-  url,
-  onLoaded,
-  scale = 1,
-}: { url: string; onLoaded?: (parts: any[]) => void; scale?: number }) {
-  const gltf = useThree((s) => s.get(s, "gltf"));
-  const scene = useGLTF(url);
-  // This stub remains minimal; actual functionality lives in the main simulator.
-  return <primitive object={scene.scene.clone()} />;
+  const parentId = body.parents[0];
+  const parent = parentId === "sun" ? { mass: primaryMass } : { mass: 5.9722e24 };
+  return orbitalVelocity(body.a, body.e, body.i, body.omega, body.w, body.M0, body.n, t, parent.mass);
 }
