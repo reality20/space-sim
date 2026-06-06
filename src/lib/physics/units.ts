@@ -1,3 +1,5 @@
+import * as THREE from "three";
+
 export const AU = 1.495978707e11;
 export const G = 6.6743e-11;
 export const C = 299792458;
@@ -28,3 +30,40 @@ export const ALUMINUM_DENSITY = 2700;
 export const CARBON_FIBER_DENSITY = 1600;
 export const LEAD_DENSITY = 11340;
 export const POLYETHYLENE_DENSITY = 940;
+
+export function computeLocalGravity(body: { mass: number; radius: number }, pos: THREE.Vector3): { g: THREE.Vector3; magnitude: number } {
+  const r = pos.length();
+  if (r <= body.radius) {
+    const depthFactor = r / Math.max(body.radius, 1);
+    const g = G * body.mass * depthFactor / (body.radius * body.radius);
+    return { g: pos.clone().normalize().multiplyScalar(-g), magnitude: g };
+  }
+  const gMag = G * body.mass / (r * r);
+  return { g: pos.clone().normalize().multiplyScalar(-gMag), magnitude: gMag };
+}
+
+export function getSolarRadiationAt(au: number, luminosity: number = 3.828e26): number {
+  return luminosity / (4 * Math.PI * (au * 1.495978707e11) * (au * 1.495978707e11));
+}
+
+export function getMagFieldAt(body: { magFieldStrength: number; radius: number }, pos: THREE.Vector3): { b: THREE.Vector3; trappedRadiation: boolean } {
+  const r = pos.length();
+  const Bmag = body.magFieldStrength * (body.radius / r) ** 3;
+  const b = new THREE.Vector3(pos.y, -pos.x, pos.z).normalize().multiplyScalar(Bmag);
+  return { b, trappedRadiation: false };
+}
+
+export function calculatePressureDifference(internalPSI: number, externalPSI: number, armorMm: number, materialDensity: number): { loadPerMm: number; requiredArmorMm: number; hullFailureRisk: number } {
+  const deltaPSI = internalPSI - externalPSI;
+  const hoopStressPSI = deltaPSI * (1000 / 0.145);
+  const maxHoopPSI = materialDensity * armorMm * 0.1;
+  const loadPerMm = hoopStressPSI / Math.max(armorMm, 0.01);
+  const requiredMm = hoopStressPSI / (materialDensity * 0.15);
+  const strainRatio = hoopStressPSI / Math.max(maxHoopPSI, 1);
+  const failureRisk = Math.min(1, Math.pow(Math.max(0, strainRatio), 2));
+  return { loadPerMm, requiredArmorMm: requiredMm, hullFailureRisk: failureRisk };
+}
+
+export function escapeVelocity(body: { mass: number; radius: number }, r: number): number {
+  return Math.sqrt(2 * G * body.mass / Math.max(r, body.radius));
+}

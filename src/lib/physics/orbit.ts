@@ -95,26 +95,18 @@ export function rk4Step(
   const p2 = pos.clone().add(k1v.clone().multiplyScalar(dt * 0.5));
   const v2 = vel.clone();
   const k2v = accFn(p2, v2, t + dt * 0.5);
+  const k2p = v2;
   const p3 = pos.clone().add(k2v.clone().multiplyScalar(dt * 0.5));
   const v3 = vel.clone();
   const k3v = accFn(p3, v3, t + dt * 0.5);
+  const k3p = v3;
   const p4 = pos.clone().add(k3v.clone().multiplyScalar(dt));
   const v4 = vel.clone();
   const k4v = accFn(p4, v4, t + dt);
 
-  const newPos = pos
-    .clone()
-    .add(k1p.multiplyScalar(dt / 6))
-    .add(k2p.clone().multiplyScalar(dt / 3))
-    .add(k3p.clone().multiplyScalar(dt / 3))
-    .add(v4.multiplyScalar(dt / 6));
+  const newPos = pos.clone().add(k1p.clone().multiplyScalar(dt / 6)).add(k2p.clone().multiplyScalar(dt / 3)).add(k3p.clone().multiplyScalar(dt / 3)).add(v4.clone().multiplyScalar(dt / 6));
 
-  const newVel = vel
-    .clone()
-    .add(k1v.multiplyScalar(dt / 6))
-    .add(k2v.clone().multiplyScalar(dt / 3))
-    .add(k3v.clone().multiplyScalar(dt / 3))
-    .add(k4v.multiplyScalar(dt / 6));
+  const newVel = vel.clone().add(k1v.clone().multiplyScalar(dt / 6)).add(k2v.clone().multiplyScalar(dt / 3)).add(k3v.clone().multiplyScalar(dt / 3)).add(k4v.clone().multiplyScalar(dt / 6));
 
   return { pos: newPos, vel: newVel };
 }
